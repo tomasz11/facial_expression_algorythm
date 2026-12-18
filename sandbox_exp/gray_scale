@@ -1,0 +1,72 @@
+import cv2
+import numpy as np
+import time
+
+def grayscale_method1(image):
+    height, widths = image.shape[:2]
+    gray = np.zeros((height, widths), dtype=np.uint8)
+
+    for y in range(height):
+        for x in range(widths):
+            pixel = image[y, x]
+            gray_value = int(0.299 * pixel[2] + 0.587 * pixel[1] + 0.114 * pixel[0])
+            gray[y, x] = gray_value
+    cv2.imshow('Grayscale Image Method 1', gray)
+
+    return gray
+
+def grayscale_method2(image):
+    b = image[:, :, 0].astype(np.float32)
+    g = image[:, :, 1].astype(np.float32)
+    r = image[:, :, 2].astype(np.float32)
+    #green color has the highest weight in the grayscale
+    gray = (0.299 * r + 0.587 * g + 0.114 * b).astype(np.uint8)
+    cv2.imshow('Grayscale Image Method 2', gray)
+    return gray
+
+def grayscale_method3(image):
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    cv2.imshow('Grayscale Image Method 3', gray)
+    return gray
+
+
+image = cv2.imread('./data/test_data/adragan1.jpg')
+
+if image is None:
+    print("Error: Could not read the image.")
+
+height, width, channels = image.shape
+print(f"Image dimensions: {width}x{height}, Channels: {channels}")
+print(image[33,120])
+cv2.imshow('Original Image', image)
+
+functions = {
+    "method1": grayscale_method1,
+    "method2": grayscale_method2,
+    "method3": grayscale_method3
+}
+
+reference_transformation = grayscale_method3(image)
+
+for name , function in functions.items():
+    function(image)
+    times = []
+
+    for i in range(5):
+        start_time = time.time()
+        gray_image = function(image)
+        end_time = time.time()
+        times.append((end_time - start_time)*1000)
+
+        diff = np.abs(
+            gray_image.astype(np.int16) - reference_transformation.astype(np.int16)
+            )
+        print(name)
+        print(f"Mean time: {np.mean(times)}")
+        print(f"mean difference: {np.mean(diff)}")
+        print(f"max difference: {np.max(diff)}")
+        
+
+cv2.waitKey(0)
+
+
