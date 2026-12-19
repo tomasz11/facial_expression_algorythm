@@ -1,0 +1,43 @@
+
+import cv2
+import numpy as np
+
+
+image = cv2.imread('./data/test_data/adragan1.jpg')
+
+#1 region of interest -> lips
+
+x,y,w,h = cv2.selectROI(image, showCrosshair=True)
+cv2.destroyAllWindows()
+
+if w == 0 or h==0:
+    raise ValueError("roi was not selected")
+
+roi = image[y:y+h, x:x+w]
+
+ycrcb = cv2.cvtColor(roi,cv2.COLOR_BGR2YCrCb)
+
+cr = ycrcb[:,:,1]
+
+def lips(channel,threshold):
+    mask = np.where(channel > threshold, 255,0).astype(np.uint8) #replace values > threshold with white color else black
+    return mask
+cv2.namedWindow("Segmentation")
+cv2.createTrackbar("Threshold","Segmentation", 155,255,lambda value:None)
+
+while True:
+    # read the current threshold
+    threshold = cv2.getTrackbarPos(
+        "Threshold",
+        "Segmentation"
+    )
+    mask = lips(cr, threshold)
+    segmented = cv2.bitwise_and(roi, roi, mask=mask)
+    mask_bgr = cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR)    
+    preview = np.hstack([roi,mask_bgr,segmented])    
+    cv2.imshow("Segmentation", preview)
+
+    if cv2.waitKey(30) & 0xFF == ord("q"):
+        break
+
+cv2.destroyAllWindows()

@@ -1,0 +1,79 @@
+import cv2
+import numpy as np
+
+image = cv2.imread('./data/test_data/adragan1.jpg')
+
+
+
+def bgr_to_hsv(image):
+    image = image.astype(np.float64) / 255.0
+    b = image[:,:,0]
+    g = image[:,:,1]
+    r = image[:,:,2]
+
+    cmax = np.maximum(np.maximum(r, g), b)
+    cmin = np.minimum(np.minimum(r, g), b)
+
+    delta = cmax - cmin
+
+    s=np.zeros_like(cmax) #saturation
+    h = np.zeros_like(cmax) #hue
+    v = cmax #value
+
+    #saturation
+    np.divide(
+        delta,
+        cmax,
+        out =s,
+        where = cmax != 0
+    )
+
+    #hue
+    # cmax r
+    mask = (delta !=0) & (cmax == r)
+    h[mask] = 60 * (((g[mask]- b[mask]) / delta[mask]) % 6)
+    # cmax g
+    mask = (delta !=0 ) & (cmax == g)
+    h[mask] = 60*(((b[mask] - r[mask]) / delta[mask]) + 2)
+    # cmax b
+    mask = (delta !=0) & (cmax == b)
+    h[mask] = 60*(((r[mask] - g[mask]) / delta[mask]) + 4)
+
+    h = np.rint(h/2) % 180
+    s= np.rint(s * 255)
+    v = np.rint(v * 255)
+
+    return np.stack([h,s,v] , axis = -1).astype(np.uint8)
+
+def YCrCb(image):
+    image = image.astype(np.uint64)
+    b = image[:,:,0]
+    g = image[:,:,1]
+    r = image[:,:,2]
+
+    y =0.299*r+0.587*g+0.114*b
+    cr = 0.713*(r-y)+128
+    cb = 0.564*(b-y)+128
+
+    result = np.stack([y,cr,cb], axis =-1)
+
+    return np.clip(np.rint(result),0,255).astype(np.uint8)
+
+
+hsv_check= bgr_to_hsv(image)
+ycrcb_check = YCrCb(image)
+h,s,v = cv2.split(hsv_check)
+y =ycrcb_check[:,:,0]
+cr =ycrcb_check[:,:,1]
+cb =ycrcb_check[:,:,2]
+
+cv2.imshow("Original Image", image)
+cv2.imshow("Hue Channel", h)
+cv2.imshow("Saturation Channel", s)
+cv2.imshow("Value Channel", v)
+cv2.imshow("Luma", y)
+cv2.imshow("Cr Channel",cr)
+cv2.imshow("Cb Channel", cb)
+
+cv2.waitKey(0)
+cv2.destroyAllWindows()
