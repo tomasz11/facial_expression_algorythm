@@ -83,7 +83,7 @@ facial_expression_algorythm/
 │
 ├── data/                 # Research data and input images
 ├── docs/                 # Research documentation
-│   └── research_paper.pdf
+│   └── doc.pdf
 ├── env/                  # Local Python virtual environment
 ├── methods/              # Detection methods and algorithms
 ├── results/              # Experimental results
