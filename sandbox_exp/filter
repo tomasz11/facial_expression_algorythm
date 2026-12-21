@@ -1,0 +1,41 @@
+import cv2
+import numpy as np
+
+image = cv2.imread('./data/test_data/adragan1.jpg')
+
+gray = cv2.cvtColor(image,cv2.COLOR_BGR2GRAY)
+cv2.namedWindow("Filters")
+
+cv2.createTrackbar("Filter", "Filters", 1,3,lambda x :None)
+cv2.createTrackbar("Kernel Radius", "Filters", 2,10,lambda x :None)
+cv2.createTrackbar("Sigma x10", "Filters", 10,50,lambda x :None)
+cv2.createTrackbar("Sigma Color", "Filters", 3,150,lambda x :None)
+cv2.createTrackbar("Sigma Space", "Filters", 3,150,lambda x :None)
+
+
+while True:
+    method = cv2.getTrackbarPos("Filter","Filters")
+    radius = cv2.getTrackbarPos("Kernel Radius", "Filters")
+    k = 2 * max(1,radius) + 1 
+    sigma = max(0.1,cv2.getTrackbarPos("Sigma x10", "Filters") / 10)
+    sigma_color = max(1,cv2.getTrackbarPos("Sigma Color", "Filters"))
+    sigma_space = max(1,cv2.getTrackbarPos("Sigma Space", "Filters"))
+    if method == 0:
+        filtered = cv2.blur(gray,(k,k))
+    elif method == 1:
+        filtered = cv2.GaussianBlur(gray,(k,k),sigma)
+    elif method ==2:
+        filtered = cv2.medianBlur(gray,k)
+    else:
+        filtered = cv2.bilateralFilter(gray,k,sigma_color,sigma_space)
+    orginal_edges = cv2.Canny(gray,50,150)
+    edges_after_processing = cv2.Canny(filtered,50,150)
+    cv2.imshow("Filters", filtered)
+    cv2.imshow("Edges before processing", orginal_edges)
+    cv2.imshow("Edges after processing", edges_after_processing)
+    if cv2.waitKey(30) & 0xFF == ord("q"):
+        break
+cv2.destroyAllWindows()
+
+
+
